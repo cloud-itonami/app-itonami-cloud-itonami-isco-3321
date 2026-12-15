@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-3321
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.insurancebrokeragepractice.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-3321")
+  (:iri-base "https://itonami.cloud/ns/insurance-brokerage-practice#")
+
+  (class :insurance-brokerage-practice/PolicyDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:insurance-brokerage-practice/DomainGovernedArtifact])
+    (:primary-key :insurance-brokerage-practice/entityId)
+    (:required [:insurance-brokerage-practice/entityId :insurance-brokerage-practice/policyNumber :insurance-brokerage-practice/coverageType :insurance-brokerage-practice/premiumAmount :insurance-brokerage-practice/effectiveDate :insurance-brokerage-practice/isActive])
+    (:invariant "The actor must follow the state graph :intake -> :advise -> :govern -> :decide -> :commit or :request-approval or :hold; no state may be ski")
+    (:meaning "State-graph orchestrator"))
+
+  (class :insurance-brokerage-practice/ClaimRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:insurance-brokerage-practice/DomainGovernedArtifact])
+    (:primary-key :insurance-brokerage-practice/entityId)
+    (:required [:insurance-brokerage-practice/entityId :insurance-brokerage-practice/claimNumber :insurance-brokerage-practice/claimAmount :insurance-brokerage-practice/incidentDate :insurance-brokerage-practice/status :insurance-brokerage-practice/isEscalated])
+    (:invariant "Hard invariants always hold and never override; the governor cannot be bypassed by the actor.")
+    (:meaning "Independent governance gate"))
+
+  (class :insurance-brokerage-practice/BrokerageActor
+    (:extends [:kotoba/Resource])
+    (:implements [:insurance-brokerage-practice/DomainGovernedArtifact])
+    (:primary-key :insurance-brokerage-practice/entityId)
+    (:required [:insurance-brokerage-practice/entityId :insurance-brokerage-practice/currentState :insurance-brokerage-practice/lastTransition :insurance-brokerage-practice/transitionCount :insurance-brokerage-practice/isHardHold])
+    (:invariant "Advisor output is advisory only; final decisions rest with the governor-gated actor pipeline.")
+    (:meaning "Risk assessment and recommendation engine"))
+
+  (class :insurance-brokerage-practice/GovernanceRule
+    (:extends [:kotoba/Resource])
+    (:implements [:insurance-brokerage-practice/DomainGovernedArtifact])
+    (:primary-key :insurance-brokerage-practice/entityId)
+    (:required [:insurance-brokerage-practice/entityId :insurance-brokerage-practice/ruleCode :insurance-brokerage-practice/ruleType :insurance-brokerage-practice/thresholdValue :insurance-brokerage-practice/isActive :insurance-brokerage-practice/lastModified])
+    (:invariant "All records are stored locally under the practice's own governance, not in a closed SaaS.")
+    (:meaning "Persistent policy and claims record store"))
+
+  (class :insurance-brokerage-practice/AdvisorSession
+    (:extends [:kotoba/Resource])
+    (:implements [:insurance-brokerage-practice/DomainGovernedArtifact])
+    (:primary-key :insurance-brokerage-practice/entityId)
+    (:required [:insurance-brokerage-practice/entityId :insurance-brokerage-practice/sessionTopic :insurance-brokerage-practice/riskScore :insurance-brokerage-practice/recommendation :insurance-brokerage-practice/startedAt :insurance-brokerage-practice/isResolved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A session of the Insurance Advisor providing coverage recommendations and risk assessments."))
+
+  (class :insurance-brokerage-practice/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:insurance-brokerage-practice/DomainGovernedArtifact])
+    (:primary-key :insurance-brokerage-practice/entityId)
+    (:required [:insurance-brokerage-practice/entityId :insurance-brokerage-practice/eventType :insurance-brokerage-practice/actorId :insurance-brokerage-practice/eventTimestamp :insurance-brokerage-practice/payloadHash :insurance-brokerage-practice/isImmutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit record capturing state transitions, decisions, and governance events."))
+
+  (relation :insurance-brokerage-practice/policyDocumentHasClaim
+    (:from :insurance-brokerage-practice/PolicyDocument)
+    (:to :insurance-brokerage-practice/ClaimRecord)
+    (:foreign-key :insurance-brokerage-practice/entityId))
+
+  (relation :insurance-brokerage-practice/claimRecordProcessedByActor
+    (:from :insurance-brokerage-practice/ClaimRecord)
+    (:to :insurance-brokerage-practice/BrokerageActor)
+    (:foreign-key :insurance-brokerage-practice/entityId))
+
+  (relation :insurance-brokerage-practice/brokerageActorGovernedByRule
+    (:from :insurance-brokerage-practice/BrokerageActor)
+    (:to :insurance-brokerage-practice/GovernanceRule)
+    (:foreign-key :insurance-brokerage-practice/entityId))
+
+  (relation :insurance-brokerage-practice/advisorSessionInformedByClaim
+    (:from :insurance-brokerage-practice/AdvisorSession)
+    (:to :insurance-brokerage-practice/ClaimRecord)
+    (:foreign-key :insurance-brokerage-practice/entityId))
+
+  (relation :insurance-brokerage-practice/auditLedgerEntryRecordsActor
+    (:from :insurance-brokerage-practice/AuditLedgerEntry)
+    (:to :insurance-brokerage-practice/BrokerageActor)
+    (:foreign-key :insurance-brokerage-practice/entityId))
+
+  (action :insurance-brokerage-practice/file-new-claim
+    (:target :insurance-brokerage-practice/ClaimRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new claim record and initiates the intake state transition in the brokerage actor."))
+
+  (action :insurance-brokerage-practice/escalate-claim-for-approval
+    (:target :insurance-brokerage-practice/ClaimRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Moves a claim into the request-approval state, triggering a human-in-the-loop interrupt."))
+
+  (action :insurance-brokerage-practice/activate-governance-rule
+    (:target :insurance-brokerage-practice/GovernanceRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a governance rule so it is enforced during actor state transitions."))
+
+  (action :insurance-brokerage-practice/commit-claim-decision
+    (:target :insurance-brokerage-practice/ClaimRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalizes a claim decision when the governor approves and the :ok? predicate is satisfied."))
+
+  (action :insurance-brokerage-practice/place-hard-hold
+    (:target :insurance-brokerage-practice/BrokerageActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Forces the actor into a hard hold state that blocks all further transitions until manually released."))
+
+)
