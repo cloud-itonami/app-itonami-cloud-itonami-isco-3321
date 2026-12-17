@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PolicyDocument } from './PolicyDocument.js';
-import type { BrokerageActor } from './BrokerageActor.js';
-import type { AdvisorSession } from './AdvisorSession.js';
+import type { Isco3321SchemeEntry } from './Isco3321SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,40 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ClaimRecord {
+export namespace Isco3321Receipt {
   export type PropertyKeys =
-    | 'claimAmount'
-    | 'claimNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'incidentDate'
-    | 'isEscalated'
-    | 'status'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly advisorSession: $SingleLinkAccessor<AdvisorSession>;
-    readonly policyDocument: $SingleLinkAccessor<PolicyDocument>;
-    readonly processedClaims: BrokerageActor.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco3321SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimAmount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimAmount: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ClaimNumber'
-     */
-    readonly claimNumber: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,12 +58,6 @@ export namespace ClaimRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -84,21 +70,39 @@ export namespace ClaimRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IncidentDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly incidentDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsEscalated'
+     *   display name: 'ReceiptId'
      */
-    readonly isEscalated: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -111,38 +115,44 @@ export namespace ClaimRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ClaimRecord, ClaimRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco3321Receipt, Isco3321Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ClaimRecord.Props = keyof ClaimRecord.Props,
-  > = $Osdk.Instance<ClaimRecord, OPTIONS, K>;
+    K extends keyof Isco3321Receipt.Props = keyof Isco3321Receipt.Props,
+  > = $Osdk.Instance<Isco3321Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ClaimRecord.Props = keyof ClaimRecord.Props,
+    K extends keyof Isco3321Receipt.Props = keyof Isco3321Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ClaimRecord extends $ObjectTypeDefinition {
+export interface Isco3321Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ClaimRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco3321Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ClaimRecord.ObjectSet;
-    props: ClaimRecord.Props;
-    linksType: ClaimRecord.Links;
-    strictProps: ClaimRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ClaimRecord';
-    description: 'An insurance claim filed against a policy, tracked through the governor-gated actor pipeline.';
-    displayName: 'Claim Record';
+    objectSet: Isco3321Receipt.ObjectSet;
+    props: Isco3321Receipt.Props;
+    linksType: Isco3321Receipt.Links;
+    strictProps: Isco3321Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco3321Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-3321.';
+    displayName: 'ISCO-3321 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,32 +160,24 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      advisorSession: $ObjectMetadata.Link<AdvisorSession, false>;
-      policyDocument: $ObjectMetadata.Link<PolicyDocument, false>;
-      processedClaims: $ObjectMetadata.Link<BrokerageActor, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco3321SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimAmount'
+       *   display name: 'CanonicalTargetId'
        */
-      claimAmount: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ClaimNumber'
-       */
-      claimNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,12 +193,6 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -209,21 +205,39 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IncidentDate'
+       *   display name: 'OntologyVerificationState'
        */
-      incidentDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsEscalated'
+       *   display name: 'ReceiptId'
        */
-      isEscalated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,22 +250,28 @@ export interface ClaimRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ClaimRecord';
+    rid: 'ri.Isco3321Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ClaimRecord = {
+export const Isco3321Receipt = {
   type: 'object',
-  apiName: 'ClaimRecord',
+  apiName: 'Isco3321Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ClaimRecord',
+    rid: 'ri.Isco3321Receipt',
   },
-} satisfies ClaimRecord & { internalDoNotUseMetadata: { rid: string } } as ClaimRecord;
+} satisfies Isco3321Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco3321Receipt;
